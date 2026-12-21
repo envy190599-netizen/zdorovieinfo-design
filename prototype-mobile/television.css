@@ -6,7 +6,7 @@
 }
 .section-intro--tv h1 { margin: 0 0 var(--zi-space-12); font-size: var(--zi-fluid-page); line-height: var(--zi-leading-1-1); }
 .section-intro--tv > p { margin: 0; color: var(--muted); font-size: var(--zi-font-size-15); line-height: var(--zi-leading-1-6); }
-body.television-page .tv-results { margin: var(--zi-gap-section) 0 0; padding: 0; background: transparent; }
+body:is(.television-page, .materials-page) .tv-results { margin: var(--zi-gap-section) 0 0; padding: 0; background: transparent; }
 .tv-filters { margin-top: var(--zi-space-20); }
 .program-filter { display: flex; flex-wrap: wrap; gap: var(--zi-space-8); margin: 0; padding: 0; border: 0; }
 .program-filter label { position: relative; flex: 1 0 auto; }
@@ -22,19 +22,19 @@ body.television-page .tv-results { margin: var(--zi-gap-section) 0 0; padding: 0
 .tv-more:focus-visible, .select select:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .empty-state--tv h2 { margin: 0 0 12px; font-size: var(--zi-font-size-21); }
 .empty-state--tv p { color: #52778d; }
-.television-page [hidden] { display: none !important; }
-body.television-page .tv-grid .material-card__content h3 { display: block; -webkit-line-clamp: unset; overflow: visible; }
-body.television-page .tv-grid .material-card__meta { margin-top: auto; }
+:is(.television-page, .materials-page) [hidden] { display: none !important; }
+body:is(.television-page, .materials-page) .tv-grid .material-card__content h3 { display: block; -webkit-line-clamp: unset; overflow: visible; }
+body:is(.television-page, .materials-page) .tv-grid .material-card__meta { margin-top: auto; }
 @media (min-width: 768px) { .section-intro--tv, .empty-state--tv { padding: var(--zi-space-30); } .program-filter label { flex: 0 1 auto; } }
 
-body.television-page .tv-grid > .material-card .material-card__image { aspect-ratio: 16 / 9; }
+body:is(.television-page, .materials-page) .tv-grid > .material-card .material-card__image { aspect-ratio: 16 / 9; }
 
 @media (max-width: 639px) {
-  body.television-page .tv-grid.editorial-material-grid { grid-template-columns: minmax(0, 1fr); }
-  body.television-page .tv-grid.editorial-material-grid > .material-card { grid-column: auto; }
+  body:is(.television-page, .materials-page) .tv-grid.editorial-material-grid { grid-template-columns: minmax(0, 1fr); }
+  body:is(.television-page, .materials-page) .tv-grid.editorial-material-grid > .material-card { grid-column: auto; }
 }
 
-body.television-page .tv-grid > .material-card .material-card__content { min-height: 0; }
+body:is(.television-page, .materials-page) .tv-grid > .material-card .material-card__content { min-height: 0; }
 
 /* Native selects retain keyboard behavior; the shared icon has a fixed inset. */
 .select { position: relative; }
@@ -46,7 +46,7 @@ body.television-page .tv-grid > .material-card .material-card__content { min-hei
 .tv-search:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
 .tv-search-form input { flex: 1; width: 0; min-width: 0; padding: 12px; border: 0; outline: none; background: transparent; color: var(--ink); font: inherit; font-size: var(--zi-font-size-14); }
 .tv-search-form input::-webkit-search-cancel-button { display: none; }
-.tv-search-form input::placeholder { color: #52778d; opacity: 1; }
+.tv-search-form input::placeholder { color: var(--muted); font-weight: var(--zi-weight-400); opacity: 1; }
 .tv-search-form button { flex-shrink: 0; min-height: 44px; border: 0; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
 .tv-search-clear { padding: 0 8px; font-size: var(--zi-font-size-12) !important; }
 .tv-search-submit { display: grid; place-items: center; width: 44px; padding: 0; }
@@ -57,7 +57,7 @@ body.television-page .tv-grid > .material-card .material-card__content { min-hei
 @media (max-width: 359px) { .tv-filter-row { grid-template-columns: minmax(0, 1fr); } }
 
 /* Archive controls use the primary search-input surface and typography. */
-body.television-page :is(.tv-search, .select select) {
+body:is(.television-page, .materials-page) :is(.tv-search, .select select) {
   height: 48px;
   min-height: 48px;
   border: 1px solid var(--zi-color-border-default-subtle);
@@ -66,22 +66,26 @@ body.television-page :is(.tv-search, .select select) {
   color: var(--ink);
   box-shadow: none;
 }
-body.television-page :is(.tv-search-form input, .select select) { font-size: var(--zi-font-size-16); line-height: var(--zi-line-20); font-weight: var(--zi-weight-500); }
-body.television-page .tv-search-form input { padding: 0; }
-body.television-page .tv-search-form input::placeholder { color: var(--ink); }
-body.television-page .tv-search { padding: 0 16px; gap: 12px; }
-body.television-page .tv-search-submit { order: -1; width: 20px; }
-body.television-page .tv-search-clear { padding: 0; }
-body.television-page .select select { padding: 0 32px 0 12px; }
-body.television-page .tv-search:focus-within,
-body.television-page .select select:focus {
+body:is(.television-page, .materials-page) :is(.tv-search-form input, .select select) { font-size: var(--zi-font-size-16); line-height: var(--zi-line-20); font-weight: var(--zi-weight-500); }
+body:is(.television-page, .materials-page) .tv-search-form input { padding: 0; }
+body:is(.television-page, .materials-page) .select select:has(option:first-child:checked:is([value="all"], [value="newest"])) {
+  color: var(--muted);
+  font-weight: var(--zi-weight-400);
+}
+.tv-filters .select :is(option, optgroup) { color: var(--ink); }
+body:is(.television-page, .materials-page) .tv-search { padding: 0 16px; gap: 12px; }
+body:is(.television-page, .materials-page) .tv-search-submit { order: -1; width: 20px; }
+body:is(.television-page, .materials-page) .tv-search-clear { padding: 0; }
+body:is(.television-page, .materials-page) .select select { padding: 0 32px 0 12px; }
+body:is(.television-page, .materials-page) .tv-search:focus-within,
+body:is(.television-page, .materials-page) .select select:focus {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
   box-shadow: none;
 }
-body.television-page .tv-search-form input#tv-query:focus { outline: none; box-shadow: none; }
+body:is(.television-page, .materials-page) .tv-search-form input#tv-query:focus { outline: none; box-shadow: none; }
 @media (min-width: 1280px) {
-  body.television-page :is(.tv-search, .select select) { height: 54px; min-height: 54px; }
+  body:is(.television-page, .materials-page) :is(.tv-search, .select select) { height: 54px; min-height: 54px; }
 }
 
 /* View changes keep the same archive cards, filters and ordering. */
@@ -100,8 +104,8 @@ body.television-page .tv-search-form input#tv-query:focus { outline: none; box-s
   .tv-view-options label:hover:where(html[data-hover-enabled] *) input:checked + span { background: var(--blue-deep); }
 }
 @media (min-width: 1280px) { .tv-view-options { padding: 5px; } }
-body.television-page .tv-grid.editorial-material-grid[data-view=list] { grid-template-columns: minmax(0, 1fr); gap: var(--zi-space-12); }
-body.television-page .tv-grid[data-view=list] > .material-card {
+body:is(.television-page, .materials-page) .tv-grid.editorial-material-grid[data-view=list] { grid-template-columns: minmax(0, 1fr); gap: var(--zi-space-12); }
+body:is(.television-page, .materials-page) .tv-grid[data-view=list] > .material-card {
   grid-column: auto;
   display: flex;
   flex-direction: row;
@@ -110,7 +114,7 @@ body.television-page .tv-grid[data-view=list] > .material-card {
   padding: var(--zi-space-12);
   min-width: 0;
 }
-body.television-page .tv-grid[data-view=list] > .material-card .material-card__image {
+body:is(.television-page, .materials-page) .tv-grid[data-view=list] > .material-card .material-card__image {
   width: 32%;
   max-width: 200px;
   height: auto;
@@ -118,11 +122,11 @@ body.television-page .tv-grid[data-view=list] > .material-card .material-card__i
   margin: 0;
   border-radius: var(--zi-radius-media);
 }
-body.television-page .tv-grid[data-view=list] > .material-card .material-card__content { padding: 0; min-width: 0; flex: 1; justify-content: center; }
-body.television-page .tv-grid[data-view=list] > .material-card .material-card__content h3 { font-size: var(--zi-font-size-16); line-height: var(--zi-leading-1-4); margin: 0; }
+body:is(.television-page, .materials-page) .tv-grid[data-view=list] > .material-card .material-card__content { padding: 0; min-width: 0; flex: 1; justify-content: center; }
+body:is(.television-page, .materials-page) .tv-grid[data-view=list] > .material-card .material-card__content h3 { font-size: var(--zi-font-size-16); line-height: var(--zi-leading-1-4); margin: 0; }
 @media (max-width: 639px) {
-  body.television-page .tv-grid[data-view=list] > .material-card { gap: var(--zi-space-12); padding: var(--zi-space-8); }
-  body.television-page .tv-grid[data-view=list] > .material-card .material-card__content h3 { font-size: var(--zi-font-size-14); }
+  body:is(.television-page, .materials-page) .tv-grid[data-view=list] > .material-card { gap: var(--zi-space-12); padding: var(--zi-space-8); }
+  body:is(.television-page, .materials-page) .tv-grid[data-view=list] > .material-card .material-card__content h3 { font-size: var(--zi-font-size-14); }
 }
 
 @media (max-width: 767px) {

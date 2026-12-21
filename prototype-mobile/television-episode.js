@@ -70,6 +70,5 @@ if (item) {
   main.append(body);
 } else {
   main.append(element('p', '', 'Выбери программу в архиве телевидения.'));
-  const back = element('a', '', 'Все телепрограммы');
-  back.href = './television.html'; main.append(back);
+  main.append(window.ZI_COMPONENTS.createTextAction('Все телепрограммы', './television.html'));
 }

@@ -3,6 +3,8 @@ import { normalizeProfile, selectFeed } from './feed-preferences.js?v=20260921-c
 const mascot = document.querySelector('.site-mascot');
 const feedRoot = document.querySelector('[data-personal-feed]');
 const gatedMascot = mascot?.classList.contains('site-mascot--scroll-gated');
+const mobile = matchMedia('(max-width: 767px)');
+const footer = document.querySelector('.footer');
 // Demo mode: answers last only for this visit. A one-use handoff carries
 // a completed questionnaire to its results page without asking twice.
 const HANDOFF_KEY = 'zi-feed-handoff-v1';
@@ -188,13 +190,13 @@ function renderFeed() {
     ? 'Материалы по вашим ответам — о здоровье, привычках и качестве жизни. Настройте подборку, если ваши интересы изменились.'
     : 'Два коротких вопроса — и здесь появятся материалы для вас.';
   const formatter = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-  const cards = selectFeed(window.ZI_ARTICLES || [], profile).map((article, index) => window.ZI_COMPONENTS[(index + 1) % 5 === 0 ? "createWideMaterialCard" : "createMaterialCard"]({
+  const items = selectFeed(window.ZI_ARTICLES || [], profile).map(article => ({
     ...article,
     type: 'Статья',
     href: `./article.html?slug=${encodeURIComponent(article.slug)}`,
     meta: `${article.categoryLabel} · ${formatter.format(new Date(`${article.date}T12:00:00`)).replace(' г.', '')}`,
   }));
-  feedRoot.replaceChildren(...cards);
+  feedRoot.replaceChildren(...window.ZI_COMPONENTS.createEditorialCards(items));
 }
 
 document.querySelector('#personal-feed-title')?.setAttribute('tabindex', '-1');
@@ -215,6 +217,16 @@ function introduceFeed() {
   mascot.classList.add('is-speaking');
 }
 function schedulePrompt() {
+  // Keep the subscription form and service links reachable without dismissing the invitation.
+  if (mascot && footer) {
+    const overFooter = mobile.matches && footer.getBoundingClientRect().top < window.innerHeight &&
+      (window.scrollY > 0 || footer.contains(document.activeElement));
+    mascot.hidden = overFooter;
+    if (overFooter) {
+      cancelPrompt();
+      return;
+    }
+  }
   const weekly = document.querySelector('#week, .week-digest');
   const headerBottom = Math.max(0, document.querySelector('.header')?.getBoundingClientRect().bottom || 0);
   const homeFeed = document.querySelector('[data-home-material-sections]');
@@ -258,5 +270,10 @@ function requestPromptCheck() {
 window.addEventListener('scroll', requestPromptCheck, { passive: true });
 window.addEventListener('resize', requestPromptCheck, { passive: true });
 window.addEventListener('pageshow', requestPromptCheck);
+if (footer) {
+  new IntersectionObserver(requestPromptCheck).observe(footer);
+  footer.addEventListener('focusin', requestPromptCheck);
+  footer.addEventListener('focusout', requestPromptCheck);
+}
 new MutationObserver(requestPromptCheck).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 schedulePrompt();

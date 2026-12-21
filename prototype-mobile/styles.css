@@ -39,6 +39,7 @@
   --zi-layout-max-width: 1440px;
   --zi-layout-menu-width: 236px;
   --zi-layout-ad-width: 300px;
+  --zi-newsletter-width: 335px;
   --zi-layout-column-gap: var(--zi-space-30);
   --zi-layout-menu-gap: var(--zi-space-40);
   --zi-layout-menu-area: calc(var(--zi-layout-menu-width) + var(--zi-layout-menu-gap));
@@ -671,42 +672,6 @@ body .desktop-ad-rail__stage {
   white-space: nowrap;
 }
 
-.hero-progress {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 20px;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--zi-space-4);
-  pointer-events: none;
-}
-
-.hero-progress span {
-  display: block;
-  height: 5px;
-  border-radius: var(--zi-radius-pill);
-  overflow: hidden;
-}
-
-.hero-progress span {
-  background: var(--zi-color-progress-on-media);
-}
-
-.hero-progress span::before {
-  content: "";
-  display: block;
-  width: 0;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--zi-color-text-on-brand);
-}
-
-.hero-progress span.is-active::before {
-  animation: progressFill 4.6s linear forwards;
-}
-
 .section {
   padding: var(--zi-space-20) var(--zi-space-20);
 }
@@ -942,29 +907,6 @@ body .desktop-ad-rail__stage {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
-}
-
-.topic-more {
-  width: 100%;
-  height: 48px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--zi-space-15);
-  border: 1px solid var(--blue);
-  border-radius: var(--zi-radius-media);
-  color: var(--zi-color-text-on-brand);
-  background: var(--blue);
-  font-size: var(--zi-font-size-16);
-  line-height: var(--zi-leading-1);
-  font-weight: var(--zi-weight-400);
-  text-decoration: none;
-  transition: transform 160ms ease, background 160ms ease;
-}
-
-.topic-more:active {
-  transform: scale(0.985);
-  background: var(--blue-deep);
 }
 
 .footer {
@@ -1457,10 +1399,6 @@ body .desktop-ad-rail__stage {
   border: 0;
 }
 
-@keyframes progressFill {
-  from { width: 0; }
-  to { width: 100%; }
-}
 
 
 @media (min-width: 1024px) {
@@ -1614,13 +1552,6 @@ body .desktop-ad-rail__stage {
     font-size: var(--zi-font-size-16);
   }
 
-  .hero-progress {
-    left: 48px;
-    right: 48px;
-    bottom: 32px;
-    gap: var(--zi-space-8);
-  }
-
   .section {
     padding: var(--zi-space-40) 0;
   }
@@ -1690,12 +1621,6 @@ body .desktop-ad-rail__stage {
     max-width: 760px;
     font-size: var(--zi-font-size-16);
     line-height: var(--zi-leading-1-4);
-  }
-
-  .topic-more {
-    max-width: 320px;
-    height: 40px;
-    padding: var(--zi-space-12) var(--zi-space-15);
   }
 
   .footer {
@@ -1797,12 +1722,6 @@ body .desktop-ad-rail__stage {
     grid-template-rows: auto 48px auto 44px;
     column-gap: 0;
     row-gap: var(--zi-space-15);
-  }
-
-  .topic-more {
-    grid-column: 1;
-    grid-row: 4;
-    max-width: none;
   }
 
   .footer {
@@ -1996,24 +1915,6 @@ body .desktop-ad-rail__stage {
     font-weight: var(--zi-weight-400);
   }
 
-  .home-page .hero-progress {
-    left: 49.2308px;
-    right: auto;
-    bottom: 49.2308px;
-    width: 632px;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--zi-space-8);
-  }
-
-  .home-page .hero-progress span {
-    height: 10.2564px;
-    background: #97afbe;
-  }
-
-  .home-page .hero-progress span::before {
-    background: #ffffff;
-  }
-
   .home-page .burger-menu,
   .home-page .burger-menu.is-open {
     top: var(--desktop-header-height);
@@ -2177,7 +2078,7 @@ body .desktop-ad-rail__stage {
     min-height: 284px;
     padding: var(--zi-space-20);
     display: grid;
-    grid-template-columns: 335px minmax(0, 1fr);
+    grid-template-columns: var(--zi-newsletter-width) minmax(0, 1fr);
     grid-template-rows: auto;
     gap: var(--zi-space-20);
     align-items: stretch;
@@ -2190,7 +2091,7 @@ body .desktop-ad-rail__stage {
   }
 
   .footer .newsletter {
-    width: 335px;
+    width: var(--zi-newsletter-width);
     min-height: 160px;
     margin: 0;
     padding: var(--zi-space-20);
@@ -2408,17 +2309,6 @@ body .desktop-ad-rail__stage {
  * Geometry is shared; context changes only the accent and supplied content.
  */
 
-/*
- * The shared footer uses the same flat surface language as the desktop header.
- * Its shadow is mirrored upward because the footer closes the page.
- */
-.footer.footer {
-  border: 0;
-  border-top: 1px solid #ecf8ff;
-  border-radius: 0;
-  box-shadow: 0 -1px 3px rgba(19, 125, 184, 0.05), 0 -6px 16px -4px rgba(19, 125, 184, 0.05);
-}
-
 @media (min-width: 1280px) {
   .phone-shell > .footer,
   .page-shell > .footer {
@@ -2463,20 +2353,20 @@ body .desktop-ad-rail__stage {
 }
 
 /* Footer layout source: Figma node 3335:11561. */
-.footer.footer {
+body .footer.footer {
   box-sizing: border-box;
   container-type: inline-size;
   min-height: 0;
   width: calc(100% - 40px);
   margin: 40px 20px 0;
-  padding: var(--zi-space-20) var(--zi-space-10);
+  padding: var(--zi-inset-panel);
   display: flex;
   flex-direction: column;
   gap: var(--zi-space-10);
   color: var(--ink);
-  background: transparent;
+  background: var(--panel);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--zi-radius-panel);
   box-shadow: none;
 }
 
@@ -2783,18 +2673,6 @@ body .desktop-ad-rail__stage {
 
 }
 
-.home-page .hero-progress {
-  right: 24px;
-  bottom: 20px;
-  left: 24px;
-  width: auto;
-  gap: var(--zi-space-4);
-}
-
-.home-page .hero-progress span {
-  height: 5px;
-}
-
 .home-page .section-heading h2,
 .home-page .newsletter h2,
 .home-page .newsletter h3 {
@@ -2821,7 +2699,6 @@ body .desktop-ad-rail__stage {
 
 }
 
-.home-page .topic-more,
 .home-page .newsletter-input input {
   font-size: var(--zi-type-body-size);
   line-height: var(--zi-line-20);
@@ -2847,11 +2724,6 @@ body .desktop-ad-rail__stage {
       line-height: var(--zi-line-18);
     }
 
-    .home-page .hero-progress {
-      right: 18px;
-      bottom: 16px;
-      left: 18px;
-    }
   }
 }
 
@@ -2920,16 +2792,6 @@ body .desktop-ad-rail__stage {
       line-height: var(--zi-line-24);
     }
 
-    .home-page .hero-progress {
-      right: 32px;
-      bottom: 32px;
-      left: 32px;
-      gap: var(--zi-space-5);
-    }
-
-    .home-page .hero-progress span {
-      height: 6px;
-    }
   }
 
   @container home-hero (min-width: 560px) and (max-width: 799px) {
@@ -2954,16 +2816,6 @@ body .desktop-ad-rail__stage {
       line-height: var(--zi-line-25);
     }
 
-    .home-page .hero-progress {
-      right: 40px;
-      bottom: 34px;
-      left: 40px;
-      gap: var(--zi-space-8);
-    }
-
-    .home-page .hero-progress span {
-      height: 7px;
-    }
   }
 
   @container home-hero (min-width: 800px) {
@@ -2988,16 +2840,6 @@ body .desktop-ad-rail__stage {
       line-height: var(--zi-line-28);
     }
 
-    .home-page .hero-progress {
-      right: 48px;
-      bottom: 38px;
-      left: 48px;
-      gap: var(--zi-space-8);
-    }
-
-    .home-page .hero-progress span {
-      height: 8px;
-    }
   }
 }
 

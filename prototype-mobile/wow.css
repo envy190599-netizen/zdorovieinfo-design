@@ -257,73 +257,6 @@ html:has(body.wow-page) {
   animation: heroTimeoutProgress 4.6s linear forwards;
 }
 
-.hero-arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 7;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.58);
-  border-radius: var(--wow-radius-round);
-  color: #ffffff;
-  background: rgba(0, 59, 93, 0.22);
-  box-shadow: 0 6px 20px rgba(0, 45, 70, 0.14);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transform: translateY(-50%);
-  transition: opacity 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
-  cursor: pointer;
-}
-
-.hero-arrow span {
-  display: block;
-  font-size: var(--zi-font-size-28);
-  line-height: var(--zi-leading-1);
-  transform: translateY(-1px);
-}
-
-.hero-arrow:hover:where(html[data-hover-enabled] *),
-.hero-arrow:focus-visible {
-  border-color: rgba(255, 255, 255, 0.9);
-  background: rgba(0, 59, 93, 0.42);
-}
-
-.hero-arrow:active {
-  transform: translateY(-50%) scale(0.94);
-}
-
-.wow-page .hero-progress {
-  right: auto;
-  bottom: 36px;
-  left: 50%;
-  width: auto;
-  display: flex;
-  grid-template-columns: none;
-  gap: var(--zi-space-10);
-  transform: translateX(-50%);
-}
-
-.wow-page .hero-progress span {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--wow-radius-round);
-  background: rgba(255, 255, 255, 0.42);
-  transition: background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-
-.wow-page .hero-progress span::before {
-  display: none;
-}
-
-.wow-page .hero-progress span.is-active {
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
-  transform: scale(1.08);
-}
-
 .wow-page > .section,
 .wow-page .wow-shell > .section,
 .wow-page .wow-shell > .slideshow,
@@ -417,14 +350,6 @@ html:has(body.wow-page) {
   margin-top: var(--zi-space-20);
   font-size: var(--zi-font-size-16);
   line-height: var(--zi-line-28);
-}
-
-.wow-page .topic-more {
-  grid-column: 2;
-  grid-row: 3;
-  max-width: none;
-  height: 52px;
-  border-radius: var(--wow-radius-control-compact);
 }
 
 .wow-page #infographics {
@@ -631,25 +556,10 @@ html:has(body.wow-page) {
     font-weight: var(--zi-weight-400);
   }
 
-  .wow-page .hero-progress {
-    right: auto;
-    bottom: 72px;
-    left: 50%;
-  }
-
   .hero-timeout {
     top: calc(var(--wow-header-offset) + var(--wow-header-active-height) + 10px);
     right: 20px;
     left: 20px;
-  }
-
-  .hero-arrow {
-    width: 44px;
-    height: 44px;
-  }
-
-  .hero-arrow span {
-    font-size: var(--zi-font-size-24);
   }
 
   .wow-page .section,
@@ -732,11 +642,6 @@ html:has(body.wow-page) {
   .wow-page .slideshow p {
     font-size: var(--zi-font-size-15);
     line-height: var(--zi-line-22);
-  }
-
-  .wow-page .topic-more {
-    grid-column: 1;
-    grid-row: 4;
   }
 
   .wow-page .footer {
@@ -1765,18 +1670,6 @@ html:has(body.wow-page) {
 
   }
 
-  .wow-after-hero-content .topic-more {
-    grid-column: 1;
-    grid-row: 4;
-    width: 100%;
-    max-width: none;
-    height: 40px;
-    padding: var(--zi-space-12) var(--zi-space-15);
-    font-size: var(--zi-font-size-16);
-    line-height: var(--zi-line-20);
-    font-weight: var(--zi-weight-500);
-  }
-
   .wow-after-hero-content > #infographics {
     width: 100%;
     padding-right: 0;
@@ -2207,19 +2100,6 @@ html.is-opening-ad-open {
 }
 
 .hero-preview-tabs::-webkit-scrollbar { display: none; }
-.hero-preview-edge {
-  opacity: 0;
-  pointer-events: none;
-}
-.hero-arrow.hero-preview-edge[hidden] { display: none; }
-.hero-preview-edge--previous { left: var(--wow-space-2); }
-.hero-preview-edge--next { right: var(--wow-space-2); }
-.hero-preview-edge:focus-visible { opacity: 1; pointer-events: auto; outline: 2px solid var(--blue); outline-offset: 2px; }
-
-@media (hover: hover) and (pointer: fine) {
-  .hero-preview-shell:hover:where(html[data-hover-enabled] *) .hero-preview-edge { opacity: 1; pointer-events: auto; }
-}
-
 .hero-preview {
   --hero-tab-image: none;
   position: relative;
@@ -2265,8 +2145,7 @@ html.is-opening-ad-open {
   transition: background-color 180ms ease;
 }
 
-.hero-preview span,
-.hero-preview small {
+.hero-preview span {
   position: relative;
   z-index: 1;
   width: 100%;
@@ -2283,13 +2162,6 @@ html.is-opening-ad-open {
   font-size: var(--zi-font-size-13);
   line-height: var(--zi-line-16);
   font-weight: var(--zi-weight-600);
-}
-
-.hero-preview small {
-  color: rgba(255, 255, 255, 0.78);
-  font-size: var(--zi-font-size-12);
-  line-height: var(--zi-line-16);
-  font-weight: var(--zi-weight-500);
 }
 
 .hero-preview:hover:where(html[data-hover-enabled] *)::before,
@@ -2374,12 +2246,6 @@ html.is-opening-ad-open {
   border-radius: var(--wow-radius-control-compact);
 }
 
-.wow-page.editorial-home .hero-arrow {
-  top: 50%;
-  width: 44px;
-  height: 44px;
-}
-
 .wow-page.editorial-home .hero-timeout {
   top: auto;
   right: 0;
@@ -2388,10 +2254,6 @@ html.is-opening-ad-open {
   z-index: 8;
   height: 3px;
   border-radius: 0;
-}
-
-.wow-page.editorial-home .hero-progress {
-  display: none;
 }
 
 .wow-page.editorial-home .wow-after-hero-content > .section,
@@ -2672,15 +2534,10 @@ body .opening-ad__media {
     line-height: var(--zi-line-18);
   }
 
-  .wow-page.editorial-home .hero-arrow {
-    display: none;
-  }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
   .opening-ad,
-  .hero-preview-edge,
   .hero-preview::before,
   .hero-preview::after {
     transition: none;

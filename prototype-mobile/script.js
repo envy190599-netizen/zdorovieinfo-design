@@ -1,10 +1,7 @@
 const qs = (selector, root = document) => root.querySelector(selector);
 const qsa = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-const heroDots = qsa(".hero-progress span");
 const hero = qs(".hero-slider");
-const heroPreviousButton = qs("[data-hero-prev]");
-const heroNextButton = qs("[data-hero-next]");
 const heroTimeoutProgress = qs(".hero-timeout span");
 const heroCopy = qs(".hero-copy");
 const heroCopyFirst = qs("[data-hero-copy-first]");
@@ -48,55 +45,9 @@ let heroAutoScrolling = false;
 let heroScrollAnimation;
 let heroPointerStartX = 0;
 let heroPointerCurrentX = 0;
-let finishHeroPreviewMove;
-
-function alignActiveHeroPreview(animate = true) {
-  if (!heroPreviewRail || !document.body.classList.contains('fullscreen-home')) return;
-  finishHeroPreviewMove?.();
-  const selected = heroTabs[heroIndex];
-  const ordered = Array.from(heroPreviewRail.children);
-  const preceding = ordered.slice(0, ordered.indexOf(selected));
-  const padding = parseFloat(getComputedStyle(heroPreviewRail).paddingLeft) || 0;
-  const target = selected.offsetLeft - padding;
-  // Temporary inert copies fill the right edge during the move, including last → first.
-  const fillers = preceding.map(tab => {
-    const copy = tab.cloneNode(true);
-    copy.removeAttribute('data-hero-tab');
-    copy.classList.remove('is-active');
-    copy.removeAttribute('aria-selected');
-    copy.setAttribute('aria-hidden', 'true');
-    copy.tabIndex = -1;
-    copy.inert = true;
-    copy.querySelector('.hero-timeout')?.remove();
-    return copy;
-  });
-  heroPreviewRail.append(...fillers);
-  let timer;
-  const finish = () => {
-    clearTimeout(timer);
-    heroPreviewRail.removeEventListener('scrollend', onScrollEnd);
-    const focused = document.activeElement;
-    fillers.forEach(copy => copy.remove());
-    heroPreviewRail.append(...heroTabs.slice(heroIndex), ...heroTabs.slice(0, heroIndex));
-    heroPreviewRail.scrollTo({ left: 0, behavior: 'instant' });
-    if (heroTabs.includes(focused)) focused.focus({ preventScroll: true });
-    finishHeroPreviewMove = undefined;
-  };
-  const onScrollEnd = () => {
-    if (Math.abs(heroPreviewRail.scrollLeft - target) < 2) finish();
-  };
-  if (!animate || reduceHeroMotion.matches || Math.abs(heroPreviewRail.scrollLeft - target) < 1) {
-    finish();
-    return;
-  }
-  finishHeroPreviewMove = finish;
-  heroPreviewRail.addEventListener('scrollend', onScrollEnd);
-  heroPreviewRail.scrollTo({ left: target, behavior: 'smooth' });
-  timer = setTimeout(finish, 1000);
-}
+const revealHeroPreview = heroPreviewRail && window.ZI_COMPONENTS.mountRailNavigation(heroPreviewRail, true);
 
 function updateHero(index) {
-  finishHeroPreviewMove?.();
   heroIndex = modulo(index, heroCount);
   const activeSlide = heroOriginalSlides[heroIndex];
   heroSlides.forEach((slide) => {
@@ -104,13 +55,6 @@ function updateHero(index) {
     const isActive = Number(slide.dataset.heroIndex) === heroIndex;
     slide.classList.toggle("is-active", isActive);
     slide.setAttribute("aria-hidden", String(!isOriginal || !isActive));
-  });
-  heroDots.forEach((dot, i) => {
-    dot.classList.remove("is-active");
-    if (i === heroIndex) {
-      void dot.offsetWidth;
-      dot.classList.add("is-active");
-    }
   });
   heroTabs.forEach((tab, i) => {
     const isActive = i === heroIndex;
@@ -122,15 +66,7 @@ function updateHero(index) {
   if (document.body.classList.contains("fullscreen-home") && heroTimeoutProgress) {
     heroTabs[heroIndex]?.append(heroTimeoutProgress.parentElement);
   }
-  if (document.body.classList.contains('fullscreen-home')) {
-    alignActiveHeroPreview();
-  } else if (heroPreviewRail && !(document.documentElement.hasAttribute('data-hover-enabled') && heroPreviewShell?.matches(':hover'))) {
-    const tab = heroTabs[heroIndex];
-    const left = tab.offsetLeft;
-    const right = left + tab.offsetWidth;
-    if (left < heroPreviewRail.scrollLeft) heroPreviewRail.scrollLeft = left;
-    else if (right > heroPreviewRail.scrollLeft + heroPreviewRail.clientWidth) heroPreviewRail.scrollLeft = right - heroPreviewRail.clientWidth;
-  }
+  if (revealHeroPreview) revealHeroPreview(heroTabs[heroIndex]);
   if (activeSlide && heroCopy && heroCopyFirst && heroCopySecond && heroCopySubtitle) {
     heroCopyFirst.textContent = activeSlide.dataset.heroTitleFirst || "";
     heroCopySecond.textContent = activeSlide.dataset.heroTitleSecond || "";
@@ -234,7 +170,7 @@ function startHero() {
   heroTimer = setTimeout(() => {
     setHero(heroIndex + 1);
     startHero();
-  }, 4600);
+  }, window.ZI_COMPONENTS.slideInterval);
 }
 
 // Reduced motion keeps an actual decoded frame of the current video, not an animation.
@@ -305,16 +241,6 @@ hero.addEventListener("keydown", (event) => {
   startHero();
 });
 
-heroPreviousButton?.addEventListener("click", () => {
-  setHero(heroIndex - 1);
-  startHero();
-});
-
-heroNextButton?.addEventListener("click", () => {
-  setHero(heroIndex + 1);
-  startHero();
-});
-
 heroTabs.forEach((tab, index) => {
   tab.addEventListener("click", () => {
     setHero(index);
@@ -331,12 +257,6 @@ heroTabs.forEach((tab, index) => {
 });
 
 if (heroPreviewRail && heroPreviewShell) {
-  const previous = qs('[data-preview-prev]');
-  const next = qs('[data-preview-next]');
-  const updateEdges = () => {
-    previous.hidden = heroPreviewRail.scrollLeft < 2;
-    next.hidden = heroPreviewRail.scrollLeft >= heroPreviewRail.scrollWidth - heroPreviewRail.clientWidth - 2;
-  };
   const pauseHero = () => {
     clearTimeout(heroTimer);
     if (heroTimeoutProgress) heroTimeoutProgress.style.animationPlayState = 'paused';
@@ -353,17 +273,9 @@ if (heroPreviewRail && heroPreviewShell) {
   heroPreviewShell.addEventListener('focusout', event => {
     if (!heroPreviewShell.contains(event.relatedTarget)) startHero();
   });
-  [previous, next].forEach((button, index) => button.addEventListener('click', () => {
-    const gap = parseFloat(getComputedStyle(heroPreviewRail).columnGap) || 0;
-    heroPreviewRail.scrollBy({left: (heroTabs[0].offsetWidth + gap) * (index ? 1 : -1), behavior: reduceHeroMotion.matches ? 'instant' : 'smooth'});
-  }));
-  heroPreviewRail.addEventListener('scroll', updateEdges, { passive: true });
-  new ResizeObserver(updateEdges).observe(heroPreviewRail);
-  updateEdges();
 }
 
 window.addEventListener("resize", () => {
-  alignActiveHeroPreview(false);
   if (!immersiveHero) requestAnimationFrame(() => jumpHeroTo(heroCount + heroIndex));
 }, { passive: true });
 

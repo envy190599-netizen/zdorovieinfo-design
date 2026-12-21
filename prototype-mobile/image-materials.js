@@ -15,7 +15,8 @@
   }).then(catalog => {
     const material = catalog[root.dataset.imageMaterial];
     if (!material?.images?.length) {
-      message('Изображения для этого материала ещё не добавлены.');
+      message('Материал пока недоступен.');
+      root.append(window.ZI_COMPONENTS.createTextAction('Все материалы', './articles.html'));
       return;
     }
     const isSlider = material.format === 'slideshow';
@@ -51,15 +52,7 @@
       status.textContent = `Слайд ${active + 1} из ${images.length}`;
     };
     const arrow = (name, direction) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'image-material__arrow';
-      button.setAttribute('aria-label', name);
-      const icon = document.createElement('img');
-      icon.src = './assets/figma/material-arrow-right.svg';
-      icon.alt = '';
-      if (direction < 0) icon.style.transform = 'rotate(180deg)';
-      button.append(icon);
+      const button = window.ZI_COMPONENTS.createSliderArrow(direction, name);
       button.addEventListener('click', () => select(active + direction));
       return button;
     };

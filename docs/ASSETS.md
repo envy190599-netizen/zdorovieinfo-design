@@ -15,3 +15,7 @@
 Авторство и оригиналы: [стоковые изображения](../design-assets/stock/ATTRIBUTION.md), [обложки инфографик](../design-assets/stock/infographic-covers/sources.json), [социальные иконки](sources/SOCIAL_ICONS.md), [рекламные материалы](sources/AD_MEDIA.md). Соседние с ресурсами `SOURCE.md` и `sources.json` содержат сведения об их происхождении. Источник обложки и источник самой инфографики указаны отдельно.
 
 Иконки шапки из исходного ZI-2.0, Icons / 24: [Menu](https://www.figma.com/design/7oW76tGV51F5g4XOMvQFHd/ZI-2.0?node-id=4039-12035), [X](https://www.figma.com/design/7oW76tGV51F5g4XOMvQFHd/ZI-2.0?node-id=4039-12622), [Search](https://www.figma.com/design/7oW76tGV51F5g4XOMvQFHd/ZI-2.0?node-id=4039-12553). Точные SVG-экспорты — prototype-mobile/assets/icons/{menu,close,search}.svg. Цвет на сайте задаётся маской из общего токена #137DB8.
+
+Шевроны прокрутки в `assets/icons/` — [Chevron left](https://www.figma.com/design/7oW76tGV51F5g4XOMvQFHd/ZI-2.0?node-id=4039-12144) и [Chevron right](https://www.figma.com/design/7oW76tGV51F5g4XOMvQFHd/ZI-2.0?node-id=4039-12979) из Icons / 24. Сохранены исходный фрейм и вектор каждого компонента. Фон окружающего раздела библиотеки исключён.
+
+[Источники новых обложек спецпроектов](../prototype-mobile/assets/editorial/special-slides/sources.json) — редакционный архив «Здоровье Инфо». Для большого слайда и миниатюры используем один кадр.

@@ -122,34 +122,11 @@ if (!articleData) {
       <span>404</span>
       <h1>Материал не найден</h1>
       <p>Возможно, ссылка устарела. Вернитесь в каталог и выберите другую статью.</p>
-      <a class="topic-more" href="./articles.html">Все статьи</a>
     </section>
   `;
+  articleRoot.querySelector(".article-not-found").append(window.ZI_COMPONENTS.createTextAction("Все статьи", "./articles.html"));
 } else {
   document.title = `${articleData.title} — Здоровье Инфо`;
   articleRoot.innerHTML = renderArticle(articleData);
   formatArticleSources(articleRoot.querySelector(".article-prose"));
-
-  const source = window.ZI_ARTICLE_CONTENT?.[articleData.slug];
-  const titleWords = (value) => new Set(value.toLowerCase().match(/[а-яёa-z]{5,}/g)?.map((word) => word.slice(0, 5)) || []);
-  const words = titleWords(articleData.title);
-  const common = (a = [], b = []) => a.filter((value) => b.includes(value)).length;
-  const related = (window.ZI_ARTICLES || [])
-    .filter((item) => item.slug !== articleData.slug)
-    .map((item) => {
-      const candidate = window.ZI_ARTICLE_CONTENT?.[item.slug];
-      const sharedTags = common(source?.tags, candidate?.tags);
-      const sharedWords = common([...words], [...titleWords(item.title)]);
-      return { item, score: Number(item.category === articleData.category) * 10 + sharedTags * 4 + sharedWords * 3 };
-    })
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score || b.item.date.localeCompare(a.item.date))
-    .slice(0, 8)
-    .map(({ item }) => ({ ...item, displayTitle: item.title, meta: articleDate(item.date), href: `./article.html?slug=${encodeURIComponent(item.slug)}` }));
-  if (related.length) articleRoot.append(window.ZI_COMPONENTS.createRelatedMaterials(related));
-  const weekly = document.createElement("section");
-  weekly.className = "week-digest";
-  weekly.dataset.weekDigest = "";
-  weekly.setAttribute("aria-label", "Главное за неделю");
-  articleRoot.append(weekly);
 }

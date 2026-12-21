@@ -19,7 +19,7 @@ body:is(.wow-page, .wow-route-context, .component-library-page) :is(.header-sect
 }
 
 body:is(.wow-page, .wow-route-context, .component-library-page) :is(.header-section-panel a, .special-projects__column a,
-  .ticker-label, .scroll-tabs__label, .topic-more,
+  .ticker-label, .scroll-tabs__label,
   .topic-catalog__list a, .topic-catalog__close, .navigation-item) {
   border-radius: var(--zi-radius-control);
 }
@@ -40,11 +40,6 @@ body:is(.wow-page, .wow-route-context, .component-library-page) :is(.article-lay
 
 body:is(.wow-page, .wow-route-context, .component-library-page) :is(.reading-sidebar, #encyclopedia.disease-library) {
   padding: var(--zi-inset-reading-block) var(--zi-space-20);
-}
-
-body:is(.wow-page, .wow-route-context, .component-library-page) .footer .newsletter {
-  padding: var(--zi-space-15);
-  gap: var(--zi-space-20);
 }
 
 body:is(.wow-page, .wow-route-context, .component-library-page) .reading-sidebar > h2 {
@@ -86,23 +81,23 @@ body:is(.wow-page, .wow-route-context, .component-library-page) .editorial-mater
   padding: var(--zi-inset-card);
 }
 
-body:is(.wow-page, .wow-route-context, .component-library-page) .editorial-material-grid > .material-card:nth-child(5n) .material-card__image {
+body:is(.wow-page, .wow-route-context, .component-library-page) .editorial-material-grid > .material-card.wide-material-card .material-card__image {
   width: calc(100% - var(--zi-inset-media) * 2);
   margin: var(--zi-inset-media) var(--zi-inset-media) 0;
   border-radius: var(--zi-radius-panel);
 }
 
-body:is(.wow-page, .wow-route-context, .component-library-page) .editorial-material-grid > .material-card:nth-child(5n) .material-card__content {
+body:is(.wow-page, .wow-route-context, .component-library-page) .editorial-material-grid > .material-card.wide-material-card .material-card__content {
   padding: var(--zi-space-20) calc(var(--zi-inset-media) * 2) var(--zi-inset-feature);
 }
 
 /* The image inset and the badge's inset inside it are both 10 px. */
-body:is(.wow-page, .wow-route-context) .editorial-material-grid > .material-card:nth-child(5n) .content-badge {
+body:is(.wow-page, .wow-route-context) .editorial-material-grid > .material-card.wide-material-card .content-badge {
   top: calc(var(--zi-inset-media) * 2);
   left: calc(var(--zi-inset-media) * 2);
 }
 
-body:is(.wow-page, .wow-route-context) .editorial-material-grid > .material-card:nth-child(5n) .material-card__image {
+body:is(.wow-page, .wow-route-context) .editorial-material-grid > .material-card.wide-material-card .material-card__image {
   transform: none;
   transition: none;
 }
@@ -375,7 +370,7 @@ html:is(.is-opening-ad-open, .is-specials-overlay-open, .is-site-menu-open) .sit
 }
 
 /* Wide editorial covers keep the same 16:9 frame at every viewport size. */
-body:is(.wow-page, .wow-route-context, .component-library-page) :is(.topic-material-grid, .mixed-material-feed__grid).editorial-material-grid > .material-card:nth-child(5n) .material-card__image {
+body:is(.wow-page, .wow-route-context, .component-library-page) :is(.topic-material-grid, .mixed-material-feed__grid).editorial-material-grid > .material-card.wide-material-card .material-card__image {
   aspect-ratio: 16 / 9;
   max-height: none;
 }
@@ -432,7 +427,7 @@ body:is(.wow-page, .wow-route-context, .component-library-page) :is(.topic-mater
 
 /* Preserve the compact text inset under wide covers. */
 @media (min-width: 768px) {
-  body:is(.wow-page, .wow-route-context, .component-library-page) .editorial-material-grid > .material-card:nth-child(5n) .material-card__content {
+  body:is(.wow-page, .wow-route-context, .component-library-page) .editorial-material-grid > .material-card.wide-material-card .material-card__content {
     min-height: 0;
     padding: var(--zi-space-15) calc(var(--zi-inset-media) * 2) var(--zi-space-20);
   }
@@ -443,22 +438,15 @@ body :is(.social-links--header, .social-links--menu, .footer .social-links--foot
   border-radius: var(--zi-radius-navigation);
 }
 
-/* The footer keeps the white content surface and rounded corners without an outline. */
-body:is(.wow-page, .wow-route-context, .component-library-page) .footer.footer {
-  background: var(--zi-color-background-default-default);
-  padding: var(--zi-inset-panel);
-  border: 0;
-  border-radius: var(--zi-radius-panel);
-}
 body .footer.footer .footer-content { padding-block: 0; }
 
-/* Footer columns: copy determines subscription width, its content determines height. */
+/* Keep the newsletter on its grid track, at most half the available space. */
 body:is(.wow-page, .wow-route-context, .component-library-page) .footer.footer {
   margin-top: var(--zi-gap-section);
 }
 body:is(.wow-page, .wow-route-context, .component-library-page) .footer .footer-content {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr) min(var(--zi-newsletter-width), (100% - var(--zi-space-20)) / 2);
   align-items: stretch;
   gap: var(--zi-space-20);
 }
@@ -468,8 +456,9 @@ body .footer.footer .footer-about {
   gap: var(--zi-space-20);
 }
 body:is(.wow-page, .wow-route-context, .component-library-page) .footer .newsletter {
-  width: fit-content;
-  max-width: 100%;
+  grid-area: auto;
+  width: 100%;
+  min-width: 0;
   height: auto;
   min-height: 0;
   align-self: stretch;

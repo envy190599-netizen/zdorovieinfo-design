@@ -22,13 +22,29 @@
 }
 /* Footer belongs to the primary content column, not the outer shell or ad rail. */
 body:is(.wow-page, .wow-route-context).is-sidebar-navigation .footer.footer { width: 100%; max-width: none; margin: var(--zi-gap-section) 0 var(--zi-space-30); padding: var(--zi-inset-panel); gap: var(--zi-space-20); }
-body.is-sidebar-navigation .footer.footer .footer-content { width: 100%; margin: 0; padding: 0; gap: var(--zi-space-20); grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: stretch; }
-body.is-sidebar-navigation .footer.footer .newsletter { width: 100%; height: auto; align-self: stretch; justify-content: space-between; }
+body.is-sidebar-navigation .footer.footer .footer-content { width: 100%; margin: 0; padding: 0; }
 body.is-sidebar-navigation .footer.footer .footer-about { height: auto; align-self: stretch; }
-body.is-sidebar-navigation .footer.footer .social-links--footer { width: auto; gap: 6px; align-self: flex-start; justify-content: flex-start; margin-left: 0; }
-body.is-sidebar-navigation .footer.footer .social-links--footer a { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; }
-body.is-sidebar-navigation .footer.footer .social-links--footer :is(img, .social-television span) { width: 18px; height: 18px; }
-body.is-sidebar-navigation .footer.footer .footer-nav { white-space: normal; gap: 12px 20px; }
+body.is-sidebar-navigation .footer.footer .social-links--footer {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 44px));
+  justify-content: space-between;
+  align-self: stretch;
+  width: 100%;
+  max-width: 380px;
+  gap: var(--zi-space-4);
+  margin-left: 0;
+}
+body.is-sidebar-navigation .footer.footer .social-links--footer a {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border-radius: var(--zi-radius-navigation);
+}
+body.is-sidebar-navigation .footer.footer .social-links--footer :is(img, .social-television span) {
+  width: 24px;
+  height: 24px;
+}
+body.is-sidebar-navigation .footer.footer .footer-nav { white-space: normal; gap: var(--zi-space-20); }
 body.is-sidebar-navigation .footer.footer .footer-nav a { white-space: normal; }
 body.is-sidebar-navigation .footer.footer .newsletter-input { height: 44px; min-height: 44px; overflow: visible; }
 body.is-sidebar-navigation .footer.footer .newsletter-input button { position: relative; width: 36px; height: 36px; flex: 0 0 36px; padding: 0; }
@@ -38,12 +54,29 @@ body.is-sidebar-navigation .footer.footer .newsletter-input input[aria-invalid="
 body.is-sidebar-navigation .footer.footer .newsletter-input input[aria-invalid="true"]::placeholder { color: var(--pink); }
 .newsletter-status { margin: 0; font-size: var(--zi-font-size-13); line-height: var(--zi-leading-1-4); color: #fff; }
 .newsletter-status:empty { display: none; }
-@container (max-width: 575px) {
-  body.is-sidebar-navigation .footer.footer .footer-content { grid-template-columns: minmax(0,1fr); }
-}
-
 @media (max-width: 767px) {
-  body.is-sidebar-navigation .footer.footer .social-links--footer { width: 100%; align-self: stretch; flex-wrap: nowrap; justify-content: space-between; gap: 4px; }
-  body.is-sidebar-navigation .footer.footer .social-links--footer a { flex: 0 1 44px; width: 44px; min-width: 0; height: auto; aspect-ratio: 1; }
-  body.is-sidebar-navigation .footer.footer .social-links--footer :is(img, .social-television span) { width: 24px; height: 24px; }
+  /* Match the browser canvas exposed by overscroll to the footer surface. */
+  html:has(> body.is-sidebar-navigation .footer[data-site-component="footer"]) {
+    background: var(--panel);
+  }
+  body.is-sidebar-navigation .topic-page-layout:has(.footer) { padding-bottom: 0; }
+  body:is(.wow-page, .wow-route-context).is-sidebar-navigation .footer.footer {
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: max(var(--zi-space-15), env(safe-area-inset-bottom, 0px));
+    position: relative;
+    transform: none;
+    opacity: 1;
+  }
+  /* Paint one extra screen below the footer without adding scrollable space. */
+  body.is-sidebar-navigation .footer[data-site-component="footer"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: inset(100% 0 -100vh);
+    box-shadow: 0 50vh 0 50vh var(--panel);
+  }
+  body.is-sidebar-navigation .footer.footer .social-links--footer { max-width: none; }
 }

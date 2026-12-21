@@ -8,18 +8,7 @@
   const articleHref = (slug) => `./article.html?slug=${encodeURIComponent(slug)}`;
 
   const catalogs = {
-    infographic: [{
-      title: "Как устроено сердце",
-      category: "symptoms-treatment",
-      categoryLabel: "Сердце и сосуды",
-      image: "./assets/local/stock-heart-stethoscope.jpg",
-      imageAlt: "Стетоскоп на голубом фоне",
-      href: "./infographic.html",
-      date: "2025-03-19",
-      type: "Инфографика",
-      meta: "Сердце и сосуды · 19 марта 2025",
-
-    },
+    infographic: [
       {"title": "Кто может стать донором", "category": "symptoms-treatment", "categoryLabel": "Здоровье", "image": "./assets/editorial/static-infographics/donor-eligibility-cover.webp?v=20260921-stock", "imageAlt": "Красное сердце в руке на светлом фоне", "href": "./infographic-donor-eligibility.html", "type": "Инфографика", "meta": "Здоровье"},
       {"title": "Сохранение здоровья между донациями", "category": "lifestyle", "categoryLabel": "Образ жизни", "image": "./assets/editorial/static-infographics/donor-health-cover.webp?v=20260921-stock", "imageAlt": "Пробежка по дорожке в зелёном парке", "href": "./infographic-donor-health.html", "type": "Инфографика", "meta": "Образ жизни"},
       {"title": "Рацион перед донацией", "category": "food", "categoryLabel": "Еда", "image": "./assets/editorial/static-infographics/donor-food-before-cover.webp?v=20260921-stock", "imageAlt": "Чай, тосты и джем на деревянном подносе", "href": "./infographic-donor-food-before.html", "type": "Инфографика", "meta": "Еда"},
@@ -28,18 +17,7 @@
       {"title": "Как отсутствие сна влияет на мозг", "category": "lifestyle", "categoryLabel": "Образ жизни", "image": "./assets/editorial/static-infographics/sleep-brain-cover.webp?v=20260921-stock", "imageAlt": "Женщина спит на белой подушке", "href": "./infographic-sleep-brain.html", "type": "Инфографика", "meta": "Образ жизни"},
       {"title": "Нормы давления для разных возрастов", "category": "symptoms-treatment", "categoryLabel": "Сердце и сосуды", "image": "./assets/editorial/static-infographics/blood-pressure-cover.webp?v=20260921-stock", "imageAlt": "Электронный тонометр с манжетой на светлой поверхности", "href": "./infographic-blood-pressure.html", "type": "Инфографика", "meta": "Сердце и сосуды"}
     ],
-    slideshow: [{
-      title: "Идеальные совпадения неслучайны: как стать донором костного мозга",
-      category: "symptoms-treatment",
-      categoryLabel: "Здоровье",
-      image: "./assets/editorial/donor/01bg.jpg",
-      imageAlt: "Иллюстрация лекции о донорстве костного мозга",
-      href: "./slideshow.html",
-      date: "2025-10-15",
-      type: "Слайдшоу",
-      meta: "Здоровье · 15 октября 2025",
-      excerpt: "Генетические близнецы, пересадка костного мозга, мифы и этапы донорства",
-    }],
+    slideshow: [],
   };
 
   // Publisher dates verified on the source URLs recorded in static-infographics/sources.json.
@@ -59,6 +37,38 @@
     .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.category).localeCompare(String(b.category)));
 
   window.ZI_MATERIAL_CATALOGS = catalogs;
+
+  // Wait for the TV module as well as the static and article templates.
+  const reader = document.querySelector(".article-detail-page .article-root");
+  if (reader) document.addEventListener("DOMContentLoaded", () => {
+    const card = reader.querySelector(".material-reader-card");
+    if (!card || (reader.hasAttribute("data-tv-episode-root") && !card.querySelector(".episode-topics"))) return;
+
+    const slug = card.dataset.materialSlug;
+    const material = slug
+      ? articles.find(item => item.slug === slug)
+      : [...catalogs.infographic, ...catalogs.slideshow].find(item =>
+          new URL(item.href, document.baseURI).pathname === location.pathname);
+    const topics = [...card.querySelectorAll(".episode-topics > p")].map(p => p.textContent);
+    const title = material?.title || card.querySelector(".article-title").textContent;
+    const words = value => new Set(value.toLowerCase().match(/[а-яёa-z]{5,}/g)?.map(word => word.slice(0, 5)));
+    const keywords = words([title, ...topics].join(" "));
+    const tags = window.ZI_ARTICLE_CONTENT?.[slug]?.tags || [];
+    // Keep newer publications first on ties, including when there are no matches.
+    const related = mixedArticles
+      .filter(item => item.slug !== slug)
+      .map(item => {
+        const candidateTags = window.ZI_ARTICLE_CONTENT?.[item.slug]?.tags || [];
+        const sharedTags = tags.filter(tag => candidateTags.includes(tag)).length;
+        const sharedWords = [...words(item.title)].filter(word => keywords.has(word)).length;
+        const score = Number(item.category === material?.category) * 10 + sharedTags * 4 + sharedWords * 3;
+        return { item, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map(({ item }) => ({ ...item, href: articleHref(item.slug), meta: formatDate(item.date) }));
+    if (related.length) reader.append(window.ZI_COMPONENTS.createRelatedMaterials(related));
+  }, { once: true });
 
   document.querySelectorAll("[data-sidebar-materials]").forEach((placeholder) => {
     const excludedCovers = /popugai|immunitet-dolgozhitelej|staryat-vash-mozg|magnitnye-buri/;
@@ -123,10 +133,7 @@
       tab.style.setProperty('--hero-tab-image', `url("${article.image}")`);
       const title = document.createElement('span');
       title.textContent = heading;
-      const detail = document.createElement('small');
-      detail.textContent = subtitle;
       tab.append(title);
-      if (subtitle) tab.append(detail);
       heroPreviews.append(tab);
     });
   }
@@ -135,6 +142,8 @@
   // Mount before reveal observers initialize; the home-only module fills the catalog.
   if (feed) feed.replaceChildren(window.ZI_COMPONENTS.createMixedMaterialFeed());
 
+  const weekly = document.querySelector(".editorial-home [data-week-digest]");
+  if (!weekly) return;
   const weeklyArticles = [...articles]
     .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.slug).localeCompare(String(a.slug)))
     .slice(0, 10)
@@ -144,11 +153,9 @@
       meta: formatDate(article.date),
     }));
 
-  document.querySelectorAll("[data-week-digest]").forEach((placeholder) => {
-    placeholder.append(window.ZI_COMPONENTS.createWeekDigest(weeklyArticles, {
-      href: "./articles.html",
-      title: "Главное за неделю",
-      description: "Свежие материалы и советы врачей",
-    }));
-  });
+  weekly.append(window.ZI_COMPONENTS.createWeekDigest(weeklyArticles, {
+    href: "./articles.html",
+    title: "Главное за неделю",
+    description: "Свежие материалы и советы врачей",
+  }));
 })();

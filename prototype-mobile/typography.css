@@ -11,6 +11,7 @@
   --zi-font-size-14: 14px;
   --zi-font-size-15: 15px;
   --zi-font-size-16: 16px;
+  --zi-font-size-17: 17px;
   --zi-font-size-18: 18px;
   --zi-font-size-20: 20px;
   --zi-font-size-21: 21px;
@@ -54,6 +55,8 @@
   --zi-type-body-medium: var(--zi-weight-500) var(--zi-font-size-16)/var(--zi-line-24) var(--zi-font-family);
   --zi-type-panel-heading: var(--zi-weight-600) var(--zi-font-size-18)/var(--zi-line-24) var(--zi-font-family);
   --zi-type-section-heading: var(--zi-weight-600) var(--zi-font-size-20)/var(--zi-line-28) var(--zi-font-family);
+  --zi-type-reading-heading: var(--zi-weight-600) var(--zi-font-size-21)/var(--zi-line-25) var(--zi-font-family);
+  --zi-type-reading-card-title: var(--zi-weight-600) var(--zi-font-size-17)/var(--zi-line-20) var(--zi-font-family);
   --zi-type-action: var(--zi-weight-500) var(--zi-font-size-14)/var(--zi-line-20) var(--zi-font-family);
   --zi-type-compact-title: var(--zi-weight-600) var(--zi-font-size-14)/var(--zi-line-20) var(--zi-font-family);
   --zi-type-caption: var(--zi-weight-400) var(--zi-font-size-13)/var(--zi-line-18) var(--zi-font-family);

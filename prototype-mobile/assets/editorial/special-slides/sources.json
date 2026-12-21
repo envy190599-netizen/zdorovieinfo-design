@@ -1,0 +1,44 @@
+{
+  "joint-nutrition.jpg": {
+    "article": "https://www.zdorovieinfo.ru/tema-nedeli-blok-ne-propustite/tri-superprodukta-dlya-sustavov-chto-nuzhno-est-chtoby-soxranit-ix-zdorovymi/",
+    "image": "https://www.zdorovieinfo.ru/wp-content/uploads/2026/10/2026-10-22-09.34.26.jpg",
+    "width": 1280,
+    "height": 720
+  },
+  "back-pain.jpg": {
+    "article": "https://www.zdorovieinfo.ru/tema-nedeli-blok-ne-propustite/pochemu-bolit-spina-kak-ne-propustit-perelom-pozvonka/",
+    "image": "https://www.zdorovieinfo.ru/wp-content/uploads/2026/10/2026-10-29-18.05.45.jpg",
+    "width": 1280,
+    "height": 853
+  },
+  "headache.jpg": {
+    "article": "https://www.zdorovieinfo.ru/tema-nedeli-blok-ne-propustite/migren-pochemu-obychnaya-tabletka-chasto-ne-pomogaet-i-kakie-metody-lecheniya-segodnya-schitayutsya-samymi-effektivnymi/",
+    "image": "https://www.zdorovieinfo.ru/wp-content/uploads/2026/07/2026-07-20-20.04.52.jpg",
+    "width": 1280,
+    "height": 720
+  },
+  "berries.jpg": {
+    "article": "https://www.zdorovieinfo.ru/tema-nedeli-blok-ne-propustite/yagodka-moya-chem-golubika-polezna-dlya-mozga-serdca-i-sosudov/",
+    "image": "https://www.zdorovieinfo.ru/wp-content/uploads/2026/08/2026-08-10-13.07.20.jpg",
+    "width": 1280,
+    "height": 720
+  },
+  "hand-exercise.jpg": {
+    "article": "https://www.zdorovieinfo.ru/tema-nedeli-blok-ne-propustite/vertikalnaya-kompyuternaya-mysh-dejstvitelno-zashhishhaet-ot-tunnelnogo-sindroma-ili-eto-marketing/",
+    "image": "https://www.zdorovieinfo.ru/wp-content/uploads/2026/07/2026-07-19-14.11.29.jpg",
+    "width": 1280,
+    "height": 853
+  },
+  "pharmacy.jpg": {
+    "article": "https://www.zdorovieinfo.ru/tema-nedeli-blok-ne-propustite/ibuprofen-chem-opasno-populyarnoe-obezbolivayushhee-i-pochemu-gel-mozhet-byt-luchshe-tabletok/",
+    "image": "https://www.zdorovieinfo.ru/wp-content/uploads/2026/10/2026-10-18-22.10.21.jpg",
+    "width": 1280,
+    "height": 853
+  },
+  "liver.jpg": {
+    "article": "https://www.zdorovieinfo.ru/zhabotsya_o_pecheni/kakie-produkty-i-privychki-vliyayut-na-zdorove-pecheni/",
+    "image": "https://www.zdorovieinfo.ru/wp-content/uploads/2026/10/2026-10-05-20.33.27.jpg",
+    "width": 1280,
+    "height": 720
+  }
+}

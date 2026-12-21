@@ -30,7 +30,7 @@
 
   const specialProjectColumns = [
     [
-      ["Служба боли", "./index.html#materials", true],
+      ["Служба боли", "./special-project.html", true],
       ["Близко к сердцу", "./index.html#materials", true],
       ["Мое давление – моя ответственность", "https://ru.mybpapp.com/", true, true],
       ["Всё о варикозе", "./index.html#materials"],
@@ -45,7 +45,7 @@
       ["Запору нет!", "./index.html#materials"],
     ],
     [
-      ["Заботься о печени", "./index.html#materials"],
+      ["Заботься о печени", "./special-project.html?project=liver"],
       ["Здоровые зубы", "./index.html#materials"],
       ["Здоровый сон", "./index.html#materials"],
       ["Как не умереть от коронавируса", "./index.html#materials"],
@@ -94,8 +94,7 @@
       articles: "./articles.html",
       television: "./television.html",
       encyclopedia: `${home}#encyclopedia`,
-      slides: `${home}#slides`,
-      infographics: `${home}#infographics`,
+
     };
   };
 
@@ -494,7 +493,7 @@
     imageFrame.className = "card-photo-frame";
     image.className = "card-photo";
     imageFrame.append(image);
-    const title = document.createElement("h3");
+    const title = document.createElement(options.pageHeading ? "h2" : "h3");
     const meta = document.createElement("span");
 
     card.className = "compact-card";
@@ -511,6 +510,152 @@
     return card;
   };
 
+  const createSliderArrow = (direction, label, onMedia = false) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "slider-arrow";
+    button.classList.toggle("slider-arrow--media", onMedia);
+    button.dataset.step = direction;
+    button.setAttribute("aria-label", label);
+    return button;
+  };
+
+  const mountRailNavigation = (rail, previews = false) => {
+    const frame = rail.parentElement;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const getStride = () => {
+      const first = rail.firstElementChild;
+      if (!first) return 0;
+      const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+      return first.getBoundingClientRect().width + gap;
+    };
+    const items = previews ? Array.from(rail.children) : [];
+    const count = items.length;
+    const loopIndex = index => (index % count + count) % count;
+    let stride = 0;
+    let width = 0;
+    let buffer = 0;
+    let first = 0;
+    let position = 0;
+    let animation;
+    let settleTimer;
+    const jump = left => rail.scrollTo({ left, behavior: "instant" });
+    // Rotate visual order only. The original buttons keep their focus, labels and handlers.
+    const place = index => {
+      first = loopIndex(index);
+      items.forEach((item, i) => { item.style.order = loopIndex(i - first); });
+    };
+    const settle = () => {
+      clearTimeout(settleTimer);
+      if (!buffer || animation) return;
+      const offset = Math.round(rail.scrollLeft / stride) - buffer;
+      if (!offset) return;
+      const left = rail.scrollLeft - offset * stride;
+      place(first + offset);
+      jump(left);
+      position = rail.scrollLeft / stride;
+    };
+    const stop = (complete = false) => {
+      if (!animation) return;
+      cancelAnimationFrame(animation.frame);
+      if (complete) jump(animation.to);
+      animation = null;
+      settle();
+      rail.style.removeProperty("scroll-snap-type");
+    };
+    const travel = destination => {
+      const from = rail.scrollLeft;
+      const to = Math.min(rail.scrollWidth - rail.clientWidth, Math.max(0, destination));
+      if (reduced.matches || Math.abs(from - to) < 1) {
+        jump(to);
+        settle();
+        return;
+      }
+      const start = performance.now();
+      rail.style.scrollSnapType = "none";
+      const tick = now => {
+        const progress = Math.min(1, Math.max(0, (now - start) / 260));
+        if (progress === 1) return stop(true);
+        jump(from + (to - from) * (1 - (1 - progress) ** 3));
+        animation.frame = requestAnimationFrame(tick);
+      };
+      animation = { to, frame: requestAnimationFrame(tick) };
+    };
+    const scroll = direction => {
+      if (!buffer) {
+        rail.scrollBy({ left: direction * getStride(), behavior: reduced.matches ? "instant" : "smooth" });
+        return;
+      }
+      stop(true);
+      travel((Math.round(rail.scrollLeft / stride) + direction) * stride);
+    };
+    const arrows = [-1, 1].map(direction => {
+      const name = direction < 0 ? "Предыдущие" : "Следующие";
+      const button = createSliderArrow(direction, name + (previews ? " превью" : " материалы"), true);
+      button.classList.add("rail-arrow");
+      button.addEventListener("click", () => scroll(direction));
+      frame.append(button);
+      return button;
+    });
+    const update = () => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      arrows[0].disabled = !buffer && rail.scrollLeft <= 1;
+      arrows[1].disabled = !buffer && rail.scrollLeft >= max - 1;
+    };
+    rail.addEventListener("scroll", () => {
+      if (previews && stride && rail.clientWidth === width) {
+        position = rail.scrollLeft / stride;
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(settle, 140);
+      }
+      update();
+    }, { passive: true });
+    if (previews) {
+      rail.addEventListener("scrollend", settle);
+      rail.addEventListener("pointerdown", () => stop(), { passive: true });
+      rail.addEventListener("wheel", () => stop(), { passive: true });
+    }
+    frame.addEventListener("keydown", event => {
+      if (event.target !== rail && !arrows.includes(event.target)) return;
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      scroll(event.key === "ArrowLeft" ? -1 : 1);
+    });
+    const resize = () => {
+      const next = getStride();
+      if (previews && next && (next !== stride || width !== rail.clientWidth)) {
+        const selected = !width && rail.querySelector('[aria-current="true"]');
+        const current = selected ? items.indexOf(selected) : first + (animation ? animation.to / stride : position);
+        stop();
+        const spare = Math.floor((rail.scrollWidth - rail.clientWidth + 1) / next);
+        buffer = Math.floor(spare / 2);
+        position = buffer + current - Math.round(current);
+        place(Math.round(current) - buffer);
+        jump(position * next);
+      }
+      stride = next;
+      width = rail.clientWidth;
+      update();
+    };
+    resize();
+    new ResizeObserver(resize).observe(rail);
+    if (!previews) return;
+    return item => {
+      if (!stride || rail.scrollWidth <= rail.clientWidth + 1) return;
+      stop(true);
+      const index = loopIndex(items.indexOf(item) - first);
+      // A manually scrolled strip can leave the next selection near the far edge.
+      // Rebase before advancing so the current preview always lands in the first slot.
+      if (buffer && index * stride > rail.scrollWidth - rail.clientWidth + 1) {
+        place(first + index - buffer);
+        jump(buffer * stride);
+        position = buffer;
+        return;
+      }
+      travel(index * stride);
+    };
+  };
+
   const createMoreArrow = () => {
     const arrow = document.createElement("span");
     arrow.className = "text-action__arrow";
@@ -518,7 +663,7 @@
     return arrow;
   };
 
-  const createTextAction = (label, href, contextClass) => {
+  const createTextAction = (label, href, contextClass = "") => {
     const link = document.createElement(href ? "a" : "button");
     link.className = `text-action ${contextClass}`;
     if (href) link.href = href;
@@ -577,23 +722,12 @@
     const pageCount = Math.ceil(items.length / pageSize);
     let pageIndex = 0;
     const controls = document.createElement("div");
-    const previous = document.createElement("button");
-    const next = document.createElement("button");
+    const previous = createSliderArrow(-1, "Предыдущие материалы: " + options.title);
+    const next = createSliderArrow(1, "Следующие материалы: " + options.title);
     const status = document.createElement("span");
     controls.className = "reading-sidebar__controls";
     status.setAttribute("aria-live", "polite");
     status.setAttribute("aria-atomic", "true");
-    [previous, next].forEach((button, index) => {
-      button.type = "button";
-      button.className = "reading-sidebar__arrow";
-      button.setAttribute("aria-label", `${index ? "Следующие" : "Предыдущие"} материалы: ${options.title}`);
-      button.title = button.getAttribute("aria-label");
-      const icon = document.createElement("span");
-      icon.className = index ? "reading-sidebar__chevron" : "reading-sidebar__chevron reading-sidebar__chevron--previous";
-      icon.setAttribute("aria-hidden", "true");
-      button.append(icon);
-    });
-
     const render = () => {
       list.replaceChildren(...items.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize).map((item, index) =>
         createCompactCard(item, { sidebar: options.thumbnails ? "thumbnail" : index === 0 ? "featured" : "text" }),
@@ -667,6 +801,10 @@
     return card;
   };
 
+  const createEditorialCards = items => items.map((item, index) =>
+    (index + 1) % 5 === 0 ? createWideMaterialCard(item) : createMaterialCard(item)
+  );
+
   const createMixedMaterialFeed = (options = {}) => {
     const section = document.createElement("section");
     const grid = document.createElement("div");
@@ -692,38 +830,15 @@
     rail.className = "related-materials__rail";
     rail.tabIndex = 0;
     rail.setAttribute("role", "region");
-    rail.setAttribute("aria-label", "Похожие материалы — прокручиваемая подборка");
-    rail.append(...items.map((item) => { const card = createCompactCard({ ...item, meta: "" }); card.classList.add("related-card"); return card; }));
-    const controls = [-1, 1].map((direction) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = `related-materials__arrow related-materials__arrow--${direction < 0 ? "previous" : "next"}`;
-      button.setAttribute("aria-label", direction < 0 ? "Предыдущие материалы" : "Следующие материалы");
-      const icon = document.createElement("span");
-      icon.setAttribute("aria-hidden", "true");
-      button.append(icon);
-      button.addEventListener("click", () => scroll(direction));
-      return button;
-    });
-    const scroll = (direction) => {
-      const gap = Number.parseFloat(getComputedStyle(rail).gap) || 0;
-      rail.scrollBy({ left: direction * (rail.firstElementChild.getBoundingClientRect().width + gap),
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    };
-    const update = () => {
-      controls[0].disabled = rail.scrollLeft <= 1;
-      controls[1].disabled = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
-    };
-    rail.addEventListener("scroll", update, { passive: true });
-    rail.addEventListener("keydown", (event) => {
-      if (event.target !== rail || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-      event.preventDefault();
-      scroll(event.key === "ArrowLeft" ? -1 : 1);
-    });
-    new ResizeObserver(update).observe(rail);
-    viewport.append(rail, ...controls);
+    rail.setAttribute("aria-label", heading.textContent + " — прокручиваемая подборка");
+    rail.append(...items.map(item => {
+      const card = createCompactCard(item.categoryLabel ? { ...item, meta: "" } : item);
+      card.classList.add("related-card");
+      return card;
+    }));
+    viewport.append(rail);
     section.append(heading, viewport);
-    requestAnimationFrame(update);
+    mountRailNavigation(rail);
     return section;
   };
 
@@ -756,9 +871,9 @@
   const createWeekDigest = (items, options = {}) => {
     const panel = document.createElement("div");
     const header = document.createElement("div");
-    const title = document.createElement("h2");
+    const title = document.createElement(options.pageHeading ? "h1" : "h2");
     const list = document.createElement("div");
-    const initialCount = 5;
+    const initialCount = options.showMore === false ? items.length : 5;
     const visibleItems = items.slice(0, initialCount * 2);
     const hasMore = visibleItems.length > initialCount;
     const more = createTextAction(hasMore ? "Показать ещё" : "Смотреть все", hasMore ? null : options.href || "./articles.html", "week-digest__more");
@@ -770,7 +885,7 @@
     list.id = `week-digest-list-${++componentSequence}`;
     visibleItems.forEach((item, index) => {
       const link = document.createElement("a");
-      const itemTitle = document.createElement("h3");
+      const itemTitle = document.createElement(options.pageHeading ? "h2" : "h3");
       const meta = document.createElement("span");
       link.className = "week-row";
       link.hidden = index >= initialCount;
@@ -798,34 +913,35 @@
       list.append(link);
     });
 
-    const arrow = more.lastElementChild;
-    arrow.classList.add("week-digest__arrow");
     if (hasMore) {
-      more.type = "button";
       more.setAttribute("aria-expanded", "false");
       more.setAttribute("aria-controls", list.id);
       more.addEventListener("click", () => {
         list.querySelectorAll("[hidden]").forEach(item => { item.hidden = false; });
         const all = createTextAction("Смотреть все", options.href || "./articles.html", "week-digest__more");
-        all.lastElementChild.classList.add("week-digest__arrow");
         more.replaceWith(all);
-        all.focus({ preventScroll: true });
+        // Continue keyboard navigation at the first newly revealed article.
+        list.children[initialCount].focus({ preventScroll: true });
       }, { once: true });
-    } else {
-      more.href = options.href || "./articles.html";
     }
     header.append(title);
-    panel.append(header, list, more);
+    panel.append(header, list);
+    if (hasMore || options.showMore !== false) panel.append(more);
     return panel;
   };
 
   window.ZI_COMPONENTS = {
+    slideInterval: 4600,
+    createCompactCard,
     createMixedMaterialFeed,
     createMaterialCard,
     createWideMaterialCard,
+    createEditorialCards,
     createReadingSidebar,
     createDiseaseLibrary,
     createTextAction,
+    createSliderArrow,
+    mountRailNavigation,
     createWeekDigest,
     createSourceReference,
     createRelatedMaterials,
@@ -902,7 +1018,7 @@
     document.head.append(styles);
     const assistant = document.createElement('script');
     assistant.type = 'module';
-    assistant.src = './feed-assistant.js?v=20260922-unified-icons';
+    assistant.src = './feed-assistant.js?v=mobile-qa-1';
     assistant.dataset.feedAssistant = '';
     document.body.append(assistant);
   }

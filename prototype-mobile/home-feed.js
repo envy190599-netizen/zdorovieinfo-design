@@ -18,5 +18,5 @@ if (grid) {
   const unique = [...new Map(materials.map(item => [item.href, item])).values()];
   unique.sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))
     || a.href.localeCompare(b.href));
-  grid.replaceChildren(...unique.map((item, index) => window.ZI_COMPONENTS[(index + 1) % 5 === 0 ? "createWideMaterialCard" : "createMaterialCard"](item)));
+  grid.replaceChildren(...window.ZI_COMPONENTS.createEditorialCards(unique));
 }

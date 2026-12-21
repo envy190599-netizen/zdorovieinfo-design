@@ -3,31 +3,51 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Статьи — Здоровье Инфо</title>
-    <meta name="description" content="Свежие статьи Здоровье Инфо о питании, профилактике, здоровье женщин, детей и всей семьи." />
+    <title>Все материалы — Здоровье Инфо</title>
+    <meta name="description" content="Статьи, телесюжеты, слайдшоу, тесты и инфографика Здоровье Инфо по темам и спецпроектам." />
     <link rel="icon" href="./favicon.ico?v=20260921" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20260921" sizes="any" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20260921" sizes="180x180" />
-    <link rel="stylesheet" href="./styles.css?v=20260922-zi2-original-icons" />
+    <link rel="stylesheet" href="./styles.css?v=mobile-qa-1" />
     <link rel="stylesheet" href="./wow-context.css?v=20260921-component-names" />
-    <link rel="stylesheet" href="./editorial-layout.css?v=20260922-mobile-search" />
+    <link rel="stylesheet" href="./editorial-layout.css?v=icons-24-1" />
     <link rel="stylesheet" href="./header-navigation.css?v=20260922-unified-icons" />
-    <link rel="stylesheet" href="./component-geometry.css?v=20260921-component-names" />
-    <link rel="stylesheet" href="./primary-button-geometry.css?v=20260921-component-names" />
-    <link rel="stylesheet" href="./responsive-layout.css?v=20260922-footer-icons" />
-    <link rel="stylesheet" href="./typography.css?v=20260921-component-names" />
+    <link rel="stylesheet" href="./component-geometry.css?v=mobile-qa-1" />
+    <link rel="stylesheet" href="./primary-button-geometry.css?v=shared-controls-3" />
+    <link rel="stylesheet" href="./television.css?v=mobile-filters-1" />
+    <link rel="stylesheet" href="./responsive-layout.css?v=icons-24-1" />
+    <link rel="stylesheet" href="./typography.css?v=20261216-21-17" />
+    <link rel="stylesheet" href="./breadcrumbs.css?v=mobile-qa-1" />
+    <link rel="stylesheet" href="./articles.css?v=mobile-filters-1" />
   </head>
-  <body class="wow-route-context">
-    <main class="phone-shell page-shell articles-page" aria-label="Статьи Здоровье Инфо">
+  <body class="wow-route-context materials-page">
+    <main class="phone-shell page-shell articles-page" aria-label="Все материалы Здоровье Инфо">
       <div data-site-header data-variant="wow" data-active="articles"></div>
 
       <div class="topic-page-layout">
         <div data-site-sidebar data-variant="wow" data-active="auto"></div>
 
         <div class="topic-page-content">
-          <section class="articles-results" aria-live="polite" aria-label="Материалы темы">
-            <h1 class="sr-only" data-topic-page-title>Все материалы</h1>
-            <div class="topic-material-grid editorial-material-grid" data-articles-root></div>
+          <nav aria-label="Хлебные крошки" class="zi-breadcrumbs">
+            <ol>
+              <li><a href="./index.html">Главная</a></li>
+              <li data-project-crumb hidden><a></a></li>
+              <li aria-current="page">Все материалы</li>
+            </ol>
+          </nav>
+          <section class="section-intro section-intro--tv" aria-labelledby="materials-title">
+            <h1 id="materials-title" data-topic-page-title>Все материалы</h1>
+            <form class="tv-filters" aria-label="Фильтры материалов"></form>
+          </section>
+          <section class="articles-results tv-results" aria-label="Материалы">
+            <p class="sr-only" role="status" data-tv-count></p>
+            <div class="topic-material-grid editorial-material-grid tv-grid" id="tv-results-grid" data-tv-grid data-articles-root></div>
+            <div class="empty-state empty-state--tv" data-tv-empty hidden>
+              <h2>Здесь пока нет материалов</h2>
+              <p>Измените запрос, тип материала или тему.</p>
+              <button class="tv-more" type="button" data-tv-reset>Сбросить фильтры</button>
+            </div>
+            <noscript><p>Для фильтрации материалов включите JavaScript.</p></noscript>
           </section>
         </div>
         <div data-site-right-rail></div>
@@ -36,12 +56,13 @@
       <div data-site-footer data-variant="wow"></div>
     </main>
     <script src="./articles-data.js?v=20260921-component-names"></script>
-    <script src="./site-components.js?v=20260922-zi2-original-icons"></script>
+    <script src="./site-components.js?v=mobile-qa-1"></script>
     <script src="./route-context.js?v=20260921-component-names"></script>
     <script src="./search-input.js?v=20260922-mobile-search"></script>
     <script src="./shared.js?v=20260921-component-names"></script>
-    <script src="./home-materials.js?v=20260921-component-names"></script>
+    <script src="./home-materials.js?v=shared-controls-3"></script>
     <script src="./ad-rail.js?v=20260921-component-names"></script>
-    <script src="./articles.js?v=20260921-component-names"></script>
+    <script src="./special-project-data.js?v=mobile-filters-1"></script>
+    <script type="module" src="./articles.js?v=mobile-filters-1"></script>
   </body>
 </html>

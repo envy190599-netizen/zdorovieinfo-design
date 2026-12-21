@@ -334,9 +334,13 @@ body:is(.wow-page, .wow-route-context) .header.header--wow > .special-button {
   gap: var(--zi-space-8);
 }
 
+body:is(.wow-page, .wow-route-context) {
+  --zi-special-button-width: 148px;
+}
+
 @media (min-width: 1280px) {
   body:is(.wow-page, .wow-route-context) .header.header--wow {
-    --header-tab-width: 148px;
+    --header-tab-width: var(--zi-special-button-width);
   }
 
   body:is(.wow-page, .wow-route-context) .header.header--wow > .special-button {

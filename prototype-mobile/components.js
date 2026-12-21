@@ -22,7 +22,7 @@
     card.append(swatch, name, value);
     palette.append(card);
   });
-  const roles = ['panel-heading', 'section-heading', 'body-medium', 'small', 'compact-title', 'action', 'caption', 'caption-medium', 'newsletter-heading', 'symbol'];
+  const roles = ['panel-heading', 'section-heading', 'reading-heading', 'reading-card-title', 'body-medium', 'small', 'compact-title', 'action', 'caption', 'caption-medium', 'newsletter-heading', 'symbol'];
   roles.forEach(role => {
     const sample = document.createElement('p');
     const token = `--zi-type-${role}`;
@@ -36,7 +36,7 @@
   const items = window.ZI_ARTICLES.slice(0, 10).map(article => ({
     ...article, href: `./article.html?slug=${encodeURIComponent(article.slug)}`, type: 'Статья',
   }));
-  document.querySelector('[data-library-cards]').append(...items.slice(0, 5).map((item, index) => components[(index + 1) % 5 === 0 ? "createWideMaterialCard" : "createMaterialCard"](item)));
+  document.querySelector('[data-library-cards]').append(...components.createEditorialCards(items.slice(0, 5)));
   document.querySelector('[data-library-panels]').append(
     components.createWeekDigest(items, { title: 'Главное за неделю', href: './articles.html' }),
     components.createDiseaseLibrary(),

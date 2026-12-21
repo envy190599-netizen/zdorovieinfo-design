@@ -161,7 +161,6 @@ body.fullscreen-home .hero-preview > span:not(.hero-timeout) {
   line-height: var(--zi-leading-1-25);
 }
 
-body.fullscreen-home .hero-preview > small { display: none; }
 
 /* Both overlays cover the full frame; only the selected card draws an edge. */
 body.fullscreen-home .hero-preview::before,
@@ -250,13 +249,7 @@ body.fullscreen-home .home-leaderboard-frame {
   }
 }
 
-body.fullscreen-home .hero-preview-edge--previous {
-  left: var(--hero-content-inset);
-}
-
-body.fullscreen-home .hero-preview-edge--next {
-  right: var(--hero-content-inset);
-}
+body.fullscreen-home .hero-preview-shell { --rail-arrow-inset: var(--hero-content-inset); }
 
 @media (min-width: 768px) and (max-width: 1279px) {
   body.wow-page.editorial-home.fullscreen-home { --hero-preview-width: calc(224px / 1.5); }
