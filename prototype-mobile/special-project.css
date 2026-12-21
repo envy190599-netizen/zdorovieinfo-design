@@ -12,19 +12,18 @@
   text-wrap: balance;
 }
 .project-slider { min-width: 0; container-type: inline-size; }
-.project-previews {
-  position: relative;
+.project-slider .preview-navigation:not([hidden]) {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 3 * var(--zi-space-12)) / 4);
+  margin-top: var(--zi-space-15);
+}
+.project-previews {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(var(--preview-slots), minmax(0, 1fr));
   gap: var(--zi-space-12);
-  /* Leave room for the selection outline above and below the thumbnails. */
-  padding-block: 4px;
-  margin-block: calc(var(--zi-space-15) - 4px) -4px;
+  touch-action: pan-y pinch-zoom;
 }
-@media (pointer: coarse) {
-  .project-previews { scroll-snap-type: x proximity; }
-}
+.project-slider .hero-preview[hidden] { display: none; }
 .project-slider .hero-preview, .project-slider__stage {
   position: relative;
   isolation: isolate;
@@ -37,7 +36,6 @@
 }
 .project-slider .hero-preview {
   display: flex;
-  scroll-snap-align: start;
   min-width: 0;
   min-height: 0;
   align-items: flex-end;
@@ -132,9 +130,10 @@
   gap: var(--zi-space-8);
 }
 .project-slider__counter {
-  margin-right: var(--zi-space-8);
   font: var(--zi-type-compact-title);
   font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
 }
 .project-slider :focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .project-slider :is(.project-slide, .hero-preview):focus-visible {
@@ -205,13 +204,9 @@ body.special-project-page .project-slide:is(:hover:where(html[data-hover-enabled
     border: 1px solid var(--zi-color-border-neutral-subtle);
     box-shadow: none;
   }
-  .project-slider__controls .slider-arrow[data-step="-1"] { order: -1; }
   .project-slider__counter {
-    margin-right: 0;
     font: var(--zi-type-caption-medium);
     min-width: 36px;
-    text-align: center;
-    white-space: nowrap;
   }
   .project-slider__controls .slider-arrow:focus-visible {
     outline: 2px solid var(--blue);
@@ -226,7 +221,7 @@ body.special-project-page .project-slide:is(:hover:where(html[data-hover-enabled
       padding-inline: var(--zi-space-4);
     }
   }
-  .project-slider .preview-navigation { display: none; }
+  .project-slider .preview-navigation:not([hidden]) { display: none; }
   @container (max-width: 264px) {
     .project-slide h2 { font-size: var(--zi-font-size-20); }
     .project-slide p { font-size: var(--zi-font-size-15); line-height: var(--zi-line-22); }

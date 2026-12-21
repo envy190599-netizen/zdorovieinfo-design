@@ -520,7 +520,25 @@
     return button;
   };
 
-  const mountRailNavigation = (rail, previews = false) => {
+  const onHorizontalSwipe = (element, move) => {
+    let start;
+    element.addEventListener("touchstart", event => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    element.addEventListener("touchcancel", () => { start = null; });
+    element.addEventListener("touchend", event => {
+      if (!start) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+      if (event.cancelable) event.preventDefault();
+      move(dx < 0 ? 1 : -1);
+    }, { passive: false });
+  };
+
+  const mountRailNavigation = (rail, previews = false, fadeSlots = 0) => {
     const frame = rail.parentElement;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const getStride = () => {
@@ -543,7 +561,33 @@
     // Rotate visual order only. The original buttons keep their focus, labels and handlers.
     const place = index => {
       first = loopIndex(index);
-      items.forEach((item, i) => { item.style.order = loopIndex(i - first); });
+      items.forEach((item, i) => {
+        const order = loopIndex(i - first);
+        item.style.order = order;
+        if (fadeSlots) item.hidden = order >= fadeSlots;
+      });
+    };
+    // Keep the live buttons in place. Only the outgoing row fades above them.
+    let outgoing;
+    const fadeTo = index => {
+      if (count <= fadeSlots || first === loopIndex(index)) return;
+      outgoing?.remove();
+      if (!reduced.matches && rail.clientWidth) {
+        const layer = rail.cloneNode(false);
+        layer.append(...items.filter(item => !item.hidden).map(item => item.cloneNode(true)));
+        layer.inert = true;
+        layer.setAttribute("aria-hidden", "true");
+        frame.append(layer);
+        outgoing = layer;
+        const fade = layer.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 360, easing: "ease-in-out"
+        });
+        fade.onfinish = fade.oncancel = () => {
+          layer.remove();
+          if (outgoing === layer) outgoing = null;
+        };
+      }
+      place(index);
     };
     const settle = () => {
       clearTimeout(settleTimer);
@@ -582,6 +626,7 @@
       animation = { to, frame: requestAnimationFrame(tick) };
     };
     const scroll = direction => {
+      if (fadeSlots) return fadeTo(first + direction);
       if (!buffer) {
         rail.scrollBy({ left: direction * getStride(), behavior: reduced.matches ? "instant" : "smooth" });
         return;
@@ -597,6 +642,19 @@
       frame.append(button);
       return button;
     });
+    frame.addEventListener("keydown", event => {
+      if (event.target !== rail && !arrows.includes(event.target)) return;
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      scroll(event.key === "ArrowLeft" ? -1 : 1);
+    });
+    if (fadeSlots) {
+      rail.style.setProperty("--preview-slots", fadeSlots);
+      place(0);
+      arrows.forEach(button => { button.disabled = count <= fadeSlots; });
+      if (count > fadeSlots) onHorizontalSwipe(rail, scroll);
+      return item => fadeTo(items.indexOf(item));
+    }
     const update = () => {
       const max = rail.scrollWidth - rail.clientWidth;
       arrows[0].disabled = !buffer && rail.scrollLeft <= 1;
@@ -615,12 +673,6 @@
       rail.addEventListener("pointerdown", () => stop(), { passive: true });
       rail.addEventListener("wheel", () => stop(), { passive: true });
     }
-    frame.addEventListener("keydown", event => {
-      if (event.target !== rail && !arrows.includes(event.target)) return;
-      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-      event.preventDefault();
-      scroll(event.key === "ArrowLeft" ? -1 : 1);
-    });
     const resize = () => {
       const next = getStride();
       if (previews && next && (next !== stride || width !== rail.clientWidth)) {
@@ -942,6 +994,7 @@
     createTextAction,
     createSliderArrow,
     mountRailNavigation,
+    onHorizontalSwipe,
     createWeekDigest,
     createSourceReference,
     createRelatedMaterials,

@@ -76,7 +76,8 @@
     slider.hidden = !cards.length;
     if (cards.length > 1) {
       controls.hidden = previews.parentElement.hidden = false;
-      controls.append(createSliderArrow(-1, "Предыдущий слайд", true), createSliderArrow(1, "Следующий слайд", true));
+      controls.prepend(createSliderArrow(-1, "Предыдущий слайд", true));
+      controls.append(createSliderArrow(1, "Следующий слайд", true));
       const reduced = matchMedia("(prefers-reduced-motion: reduce)");
       let active = 0;
       let timer;
@@ -94,17 +95,18 @@
         const transferFocus = cards[active] === document.activeElement;
         const previewFocused = previews.querySelector(":focus-visible");
         cards[active].inert = true;
-        previews.children[active].removeAttribute("aria-current");
+        const previous = previews.children[active];
         active = (active + step + cards.length) % cards.length;
         cards[active].inert = false;
+        revealPreview(previews.children[active]);
+        previous.removeAttribute("aria-current");
         previews.children[active].setAttribute("aria-current", "true");
         counter.textContent = (active + 1) + " / " + cards.length;
         if (transferFocus) cards[active].focus({ preventScroll: true });
-        revealPreview(previews.children[active]);
         if (previewFocused) previews.children[active].focus({ preventScroll: true });
         schedule();
       };
-      const revealPreview = mountRailNavigation(previews, true);
+      const revealPreview = mountRailNavigation(previews, true, 4);
       move(0);
       new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
@@ -136,21 +138,7 @@
         const step = event.key === "ArrowLeft" ? -1 : 1;
         move(step);
       });
-      let start;
-      slides.addEventListener("touchstart", event => {
-        start = event.touches.length === 1 ? event.touches[0] : null;
-      }, { passive: true });
-      slides.addEventListener("touchcancel", () => { start = null; });
-      slides.addEventListener("touchend", event => {
-        if (!start) return;
-        const end = event.changedTouches[0];
-        const dx = end.clientX - start.clientX;
-        const dy = end.clientY - start.clientY;
-        start = null;
-        if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
-        if (event.cancelable) event.preventDefault();
-        move(dx < 0 ? 1 : -1);
-      }, { passive: false });
+      window.ZI_COMPONENTS.onHorizontalSwipe(slides, move);
     }
   }
 

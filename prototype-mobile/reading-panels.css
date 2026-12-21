@@ -53,7 +53,7 @@ body:is(.wow-page, .wow-route-context, .component-library-page) .week-row:is(:la
 .related-materials > h2 { margin: 0 0 var(--zi-gap-section); color: var(--ink); font: var(--zi-type-reading-heading); }
 .related-materials__viewport { position: relative; }
 /* Let cards scroll to both panel edges while the first and last align with the content. */
-:is(.related-materials__rail, .project-previews) {
+.related-materials__rail {
   margin-inline: calc(-1 * var(--zi-inset-panel));
   padding-inline: var(--zi-inset-panel);
   scroll-padding-inline: var(--zi-inset-panel);
@@ -61,7 +61,7 @@ body:is(.wow-page, .wow-route-context, .component-library-page) .week-row:is(:la
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
-:is(.related-materials__rail, .project-previews)::-webkit-scrollbar { display: none; }
+.related-materials__rail::-webkit-scrollbar { display: none; }
 .related-materials__rail {
   display: flex;
   gap: var(--zi-gap-grid);
