@@ -136,6 +136,19 @@
   white-space: nowrap;
 }
 .project-slider :focus-visible { outline: 2px solid white; outline-offset: 3px; }
+@media (min-width: 768px) {
+  .project-slider__controls .slider-arrow {
+    background-color: transparent;
+    border: 2px solid white;
+    color: white;
+    box-shadow: none;
+  }
+  .project-slider__controls .slider-arrow:hover:where(html[data-hover-enabled] *),
+  .project-slider__controls .slider-arrow:is(:focus-visible, :active) {
+    background-color: white;
+    color: var(--ink);
+  }
+}
 .project-slider :is(.project-slide, .hero-preview):focus-visible {
   outline: 2px solid white;
   outline-offset: -5px;
