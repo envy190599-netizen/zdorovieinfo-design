@@ -44,6 +44,36 @@ body.is-sidebar-navigation .footer.footer .social-links--footer :is(img, .social
   width: 24px;
   height: 24px;
 }
+/* Compact the whole row only when the newsletter is alongside it. */
+@container (min-width: 576px) {
+  body.is-sidebar-navigation .footer.footer .social-links--footer {
+    --social-scale: .9;
+    width: calc(100% * var(--social-scale));
+    max-width: calc(380px * var(--social-scale));
+    grid-template-columns: repeat(7, minmax(0, calc(44px * var(--social-scale))));
+    gap: calc(var(--zi-space-4) * var(--social-scale));
+    align-items: center;
+    min-height: 44px;
+  }
+  body.is-sidebar-navigation .footer.footer .social-links--footer a {
+    position: relative;
+    overflow: visible;
+    height: calc(44px * var(--social-scale));
+    border-radius: calc(var(--zi-radius-navigation) * var(--social-scale));
+  }
+  body.is-sidebar-navigation .footer.footer .social-links--footer a::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(44px, calc(100% + 2px + var(--zi-space-4) * var(--social-scale)));
+    height: 44px;
+  }
+  body.is-sidebar-navigation .footer.footer .social-links--footer :is(img, .social-television span) {
+    width: calc(24px * var(--social-scale));
+    height: calc(24px * var(--social-scale));
+  }
+}
 body.is-sidebar-navigation .footer.footer .footer-nav { white-space: normal; gap: var(--zi-space-20); }
 body.is-sidebar-navigation .footer.footer .footer-nav a { white-space: normal; }
 body.is-sidebar-navigation .footer.footer .newsletter-input { height: 44px; min-height: 44px; overflow: visible; }
@@ -78,5 +108,7 @@ body.is-sidebar-navigation .footer.footer .newsletter-input input[aria-invalid="
     clip-path: inset(100% 0 -100vh);
     box-shadow: 0 50vh 0 50vh var(--panel);
   }
-  body.is-sidebar-navigation .footer.footer .social-links--footer { max-width: none; }
+  @container (max-width: 575px) {
+    body.is-sidebar-navigation .footer.footer .social-links--footer { max-width: none; }
+  }
 }
